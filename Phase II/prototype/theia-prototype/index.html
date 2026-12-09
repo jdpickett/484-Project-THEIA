@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>THEIA Prototype — Pancake Patrollers</title>
+<meta name="claude:search" content="An interactive prototype of THEIA, an indoor navigation phone app for blind and low-vision students, shown in a black-and-white phone frame next to a simulation console with a building map. You can run guided scenarios, give voice or typed commands, inject obstacles, falls and signal loss, and watch the route, sensors and emergency outbox respond. Similar to a wayfinding or accessibility app demo.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/700.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page">
+  <div class="page-title">
+    <h1>THEIA — Indoor Navigation Prototype</h1>
+    <p>Pancake Patrollers · Cpt S 484 Phase II · Left: the user's app (from our Phase I mockup). Right: simulation console for the demo.</p>
+  </div>
+
+  <div class="phone-col">
+    <div class="phone" id="phone">
+      <div class="notch" aria-hidden="true"></div>
+      <div class="screen" id="screen" role="main"></div>
+    </div>
+    <div class="transcript" id="transcript" aria-hidden="true"><span class="small">Spoken output and voice input appear here for the audience.</span></div>
+  </div>
+
+  <section class="console" id="console" aria-label="Simulation console">
+    <div class="c-head">
+      <div><h2>Simulation console</h2><div class="sub">Stands in for the real world: the building, the sensors and the user's movement. Not part of the user's app.</div></div>
+      <button class="pill console-close" id="consoleClose" style="display:none">Close</button>
+    </div>
+    <div class="caption" id="caption"><span id="captionText"></span><button id="captionStop">Stop scenario</button></div>
+
+    <div class="mapbar" id="mapbar"></div>
+    <div class="mapwrap"><canvas id="map" height="300" aria-label="Map of the simulated building"></canvas></div>
+    <div class="legend">
+      <span><i style="background:#111;border-radius:50%"></i>User (arrow = facing)</span>
+      <span><i style="background:#0a5cff"></i>Planned route</span>
+      <span><i style="background:#ffd84d"></i>Sensor range</span>
+      <span><i style="background:#d92d20"></i>Detected obstacle</span>
+      <span><i style="border:2px dashed #b25e09;background:transparent"></i>Obstacle not yet sensed</span>
+      <span><i style="background:#fff0cc"></i>Crowded hallway</span>
+      <span><i style="background:#3d7bfd;border-radius:50%"></i>BLE beacon</span>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="on" data-tab="scenarios">Scenarios</button>
+      <button data-tab="controls">Controls</button>
+      <button data-tab="sensors">Sensors</button>
+      <button data-tab="log">Log &amp; outbox</button>
+      <button data-tab="docs">Docs &amp; assumptions</button>
+    </div>
+
+    <div class="panel on" id="p-scenarios"><div id="scnList"></div></div>
+
+    <div class="panel" id="p-controls">
+      <div class="group-h" style="margin-top:0">How the user moves</div>
+      <div class="ctrl" id="moveModes">
+        <button class="b on" data-mode="auto">Auto-walk (follows directions)</button>
+        <button class="b" data-mode="manual">Manual (you are the user)</button>
+        <button class="b" data-mode="steps">Phone pedometer (real steps)</button>
+      </div>
+      <div class="ctrl">
+        <div class="dpad" aria-label="Manual movement">
+          <button data-m="sl" title="Step left">⇠</button><button data-m="fwd" title="Walk forward (↑)">▲</button><button data-m="sr" title="Step right">⇢</button>
+          <button data-m="left" title="Turn left (←)">↶</button><button data-m="around" title="Turn around (↓)">⟲</button><button data-m="right" title="Turn right (→)">↷</button>
+        </div>
+        <div style="font-size:12px;color:#555;max-width:260px">Keyboard: ↑ forward, ← → turn, ↓ turn around, A/D sidestep. Manual moves work in any mode, so you can walk off-route on purpose.</div>
+      </div>
+      <div class="ctrl"><label>Walking speed <input type="range" id="speed" min="250" max="1400" step="50" value="700"> <span id="speedVal">700 ms/3 steps</span></label></div>
+
+      <div class="group-h">Inject events (what the sensors would observe)</div>
+      <div class="ctrl">
+        <button class="b" id="evChair">Place a chair ahead</button>
+        <button class="b" id="evWrong">Make a wrong turn at next corner</button>
+        <button class="b" id="evSignal">Lose positioning signal</button>
+        <button class="b danger" id="evFall">Simulate a fall</button>
+        <button class="b danger" id="evHeat">Heat / smoke detected</button>
+        <button class="b" id="evClear">Clear obstacles</button>
+      </div>
+      <div style="font-size:12px;color:#555;margin-bottom:10px">Tip: click a hallway cell on the map to place or remove a chair. THEIA only knows about it once its camera and ultrasonic sensors pick it up (within about 6 m).</div>
+
+      <div class="group-h">Simulate speech (same parser as Hold to talk)</div>
+      <form class="ctrl" id="sayForm"><input class="field" id="sayInput" style="max-width:340px;padding:8px 10px;font-size:14px" placeholder='e.g. "Take me to room 201"'><button class="b on">Say</button></form>
+
+      <div class="group-h">Place the user</div>
+      <div class="ctrl"><select id="startSel" class="field" style="max-width:340px;padding:8px;font-size:14px"></select><button class="b" id="startBtn">Move user here</button></div>
+
+      <div class="group-h">Device sensors</div>
+      <div class="ctrl"><button class="b" id="enableSensors">Enable phone motion sensors</button><span style="font-size:12px;color:#555">On a phone: real accelerometer for step counting and fall detection (iOS asks for permission).</span></div>
+    </div>
+
+    <div class="panel" id="p-sensors">
+      <table class="t"><thead><tr><th>Sensor</th><th>Source</th><th>Live reading</th><th>What THEIA uses it for</th></tr></thead><tbody id="sensorRows"></tbody></table>
+    </div>
+
+    <div class="panel" id="p-log">
+      <div class="group-h" style="margin-top:0">Emergency outbox (simulated calls and texts)</div>
+      <div class="outbox" id="outbox"><div class="small">No emergency messages sent.</div></div>
+      <div class="group-h">Event log <button class="b" id="exportLog" style="margin-left:8px;font-size:11px;padding:3px 8px;border:1px solid #bbb;border-radius:6px;background:#fff">Export JSON</button></div>
+      <div class="log" id="log"></div>
+    </div>
+
+    <div class="panel docs" id="p-docs"><h3 style="margin-top:0">How the scenarios are handled</h3>
+<p>Each AS-IS/TO-BE pair from our Phase I presentation is linked to the prototype feature that handles it and the code that runs. "Handled" means the TO-BE behavior runs end to end in the prototype. "Partly" means it runs, but depends on a simulated sensor or a documented assumption.</p>
+<table class="t">
+<thead><tr><th>Scenario (TO-BE)</th><th>What the prototype does</th><th>Screens</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td><b>1 · Stevie</b><br>THEIA asks for his location and destination, calculates the route and says "walk ahead 10 steps, then turn left".</td><td>Location comes from simulated BLE beacons. The destination is spoken, typed or picked from saved places. A turn-aware Dijkstra planner finds the route. Instructions are generated from it ("Walk ahead 9 steps, then turn left."). There is a warning 2 cells before the turn, a vibration 1 cell before it, and "Turn left" at the corner. Walking into a wall triggers a "Stop. Wall ahead." warning.</td><td>1, 2, 3, 4</td><td class="ok">Handled</td></tr>
+<tr><td><b>2 · Calvin</b><br>Sensors detect the obstacle, give an audio warning, recalculate and help him avoid it.</td><td>The obstacle is invisible to THEIA until it is within sensor range, about 6 m (simulated camera object recognition + wearable ultrasonic). Then THEIA shows the STOP screen, plays a warning tone and vibrates. The obstacle is added to the planner's blocked set and the route is recalculated. In a two-lane hallway this produces "Step to your right, then walk ahead…". If the hallway is fully blocked, it finds another way.</td><td>4, 5</td><td class="part">Handled (sensors simulated)</td></tr>
+<tr><td><b>3 · Mable</b><br>THEIA sees the destination is on another floor, gives directions to the elevator or stairs, and keeps guiding after she reaches the floor.</td><td>Floors and buildings are connected by elevator (accessible), stairs (not accessible) and an outdoor walkway. Route options show Elevator / Stairs / Back hallway. "Avoid stairs", set by the user or a caretaker, makes the elevator the recommendation. A simulated barometer tracks the ride and confirms the floor, then guidance continues.</td><td>2, 3, 4</td><td class="ok">Handled</td></tr>
+<tr><td><b>4 · Emily</b><br>THEIA detects she is lost, asks if she needs help, and if she asks for help or doesn't answer, contacts her emergency contact with her location.</td><td>Lost detection triggers on any of: walking in circles with no destination (fewer than 50% unique cells over 24 moves), 3 off-route events within 2 minutes, not moving for 60 s while navigating, or positioning failure. THEIA asks "Are you okay?" with a 30 s countdown. "Help", "Get help now" or no answer sends a simulated call and text with her building, floor and nearest room.</td><td>6, Help screen</td><td class="ok">Handled (call simulated)</td></tr>
+<tr><td><b>Can't determine location</b></td><td>THEIA asks the user to move somewhere identifiable and retries every 7 s, up to 3 attempts. Then it says navigation is temporarily unavailable and offers the emergency contact. The user can also confirm their surroundings ("I am at room 206").</td><td>Location screen</td><td class="ok">Handled</td></tr>
+<tr><td><b>Wrong turn</b></td><td>THEIA notices the user has left the route, warns, recalculates from the new position and speaks new directions. Drifting into the other lane of the same hallway is corrected without an alarm.</td><td>4</td><td class="ok">Handled</td></tr>
+<tr><td><b>Who starts navigation</b></td><td>Typing, voice (Hold to talk) or a schedule suggestion that the user confirms ("Yes" / "Not now").</td><td>2, 8</td><td class="ok">Handled</td></tr>
+<tr><td><b>Who sets preferences</b></td><td>The user (Settings screen or voice). A caretaker can be invited and is logged as the one making changes. Accessibility staff are an assumption (no separate login in the prototype).</td><td>9</td><td class="part">Partly</td></tr>
+<tr><td><b>Destinations and route types</b></td><td>Classrooms, lecture halls, offices, labs, restrooms, elevators and entrances in two buildings. Fastest, accessible (no stairs) and fewer-people routes.</td><td>2, 3</td><td class="ok">Handled</td></tr>
+<tr><td><b>When to give instructions</b></td><td>When navigation starts, before each turn (voice + vibration), when approaching the destination, and when the user leaves the route.</td><td>4</td><td class="ok">Handled</td></tr>
+<tr><td><b>When to recalculate</b></td><td>Wrong turn, a blocked route (obstacle), or a request for a different route ("avoid stairs", or picking again).</td><td>3, 4, 5</td><td class="ok">Handled</td></tr>
+<tr><td><b>How directions are given</b></td><td>Spoken step-by-step directions (Web Speech API), alert tones for important events, and vibration patterns (Vibration API, Android). On-screen text and arrows serve low-vision users and caretakers.</td><td>4–6</td><td class="ok">Handled</td></tr>
+</tbody></table>
+
+<h3>Phase II changes to the definition</h3>
+<table class="t"><tbody>
+<tr><td><b>Safety</b></td><td>Obstacle STOP alerts, wall warnings, fall detection, lost detection, SOS, heat/smoke evacuation that avoids elevators, and a disclaimer that THEIA supplements and does not replace a cane or guide dog.</td></tr>
+<tr><td><b>Technical feasibility</b></td><td>Runs in a phone browser using only standard web APIs (speech synthesis and recognition, vibration, device motion and orientation, Web Audio). Indoor positioning assumes BLE beacons, which are commercially available. Everything else that a real building would provide is simulated in the console.</td></tr>
+<tr><td><b>Maximal use of sensors</b></td><td>Twelve sensor inputs are shown live on the Sensors tab, each labelled DEVICE or SIMULATED: BLE, barometer, accelerometer, gyroscope/compass, camera object recognition, camera OCR, ultrasonic/LiDAR, microphone, ambient light, temperature, GPS, plus the vibration motor as output.</td></tr>
+<tr><td><b>HIPAA</b></td><td>A disclaimer appears on first launch. Data stays on the device (browser storage). The location is shared only with chosen contacts and only during an emergency. Caretakers see the location only in an emergency. The prototype sends no real data.</td></tr>
+</tbody></table>
+
+<h3>Assumptions</h3>
+<ul>
+<li><b>A1. Positioning:</b> The building has BLE beacons at hallway junctions, giving a position accurate to about 1.5 m. The prototype simulates beacon signal strength (RSSI) from distance with noise.</li>
+<li><b>A2. Map:</b> The building has a digital floor plan. Our two buildings use one floor template on a 29×17 grid, where each cell is about 2 m, or 3 steps. Hallways are two lanes wide.</li>
+<li><b>A3. Steps:</b> 1 step ≈ 0.67 m (2.2 ft). The "Use feet" setting converts using this.</li>
+<li><b>A4. Obstacle sensing:</b> The camera plus a wearable ultrasonic sensor detect objects in the user's path within about 6 m. Detection accuracy is assumed rather than measured.</li>
+<li><b>A5. Floors:</b> The barometer changes by about 0.42 hPa per floor (about 3.5 m). The elevator and stairs are at the same place on every floor.</li>
+<li><b>A6. Between buildings:</b> The outdoor walkway uses GPS and is treated as one simulated segment.</li>
+<li><b>A7. Emergency contact:</b> A real product would place a phone call and send an SMS through the phone. The prototype writes these to the outbox only.</li>
+<li><b>A8. The user follows directions:</b> In Auto-walk and Phone pedometer modes, the simulated user turns where told. Manual mode lets the presenter break this assumption on purpose.</li>
+<li><b>A9. Voice input:</b> Speech recognition depends on the browser (works in Chrome, Edge, and Safari on iOS). Otherwise a typed box is used. All voice commands also work through the console's "Simulate speech".</li>
+<li><b>A10. Demo timing:</b> Scenario countdowns are shortened (12–20 s instead of 30 s) and walking is sped up so the demo fits the presentation.</li>
+</ul>
+
+<h3>Known limitations (honest assessment)</h3>
+<ul>
+<li>Sensor inputs other than the phone's accelerometer, compass and microphone are simulated. The prototype shows the behavior and the decision logic, not real computer vision.</li>
+<li>Vibration doesn't work on iPhones (no Vibration API in Safari), so the phone frame shakes on screen instead.</li>
+<li>Pedometer mode advances along the route by counting real steps. It doesn't track real turns.</li>
+<li>Accessibility staff and caretaker logins are not separate accounts. Changes are tagged by role in the log.</li>
+</ul>
+
+<h3>Architecture</h3>
+<p><b>Engine</b> (pure logic, unit-tested in Node): the building graph; a Dijkstra planner over (cell, facing) with costs for turning and sidestepping; route options; instruction generation; live guidance; location description; "around me"; destination resolution (room numbers, spoken numbers, categories, building disambiguation); the command parser; lost detection; and sensor models. <b>App</b>: the nine screens from our Phase I mockup, speech output and input, alert tones and vibration, a 10 Hz guidance and safety loop, and the simulation console with scenario scripts that drive the same code paths as a real user.</p>
+</div>
+  </section>
+</div>
+<button class="console-toggle" id="consoleToggle">Demo console</button>
+<div id="sr" class="sr-only" aria-live="assertive"></div>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

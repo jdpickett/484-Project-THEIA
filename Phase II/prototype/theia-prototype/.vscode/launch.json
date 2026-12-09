@@ -1,0 +1,28 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run THEIA in Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "Start THEIA server"
+    },
+    {
+      "name": "Run THEIA in Edge",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "Start THEIA server"
+    },
+    {
+      "name": "Debug engine tests",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/test/engine.test.js",
+      "console": "integratedTerminal"
+    }
+  ]
+}
