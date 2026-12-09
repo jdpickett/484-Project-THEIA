@@ -1,0 +1,105 @@
+{
+  "model": {
+    "name": "THEIA Requirements Engineering Process",
+    "purpose": "Describe the requirements engineering activities the Pancake Patrollers team performed across Phase I and Phase II of the THEIA project.",
+    "viewpoint": "Project team (Pancake Patrollers) carrying out the CptS 484 team project.",
+    "context": "Both project phases, from the THEIA Preliminary Definition to the final Phase II submission and presentation. The internal design of the THEIA app is outside the boundary."
+  },
+  "diagrams": [
+    {
+      "node": "A-0", "number": "TH-01", "title": "Engineer THEIA Requirements",
+      "boxes": [{ "id": "A0", "label": "Engineer THEIA Requirements" }],
+      "arrows": [
+        { "label": "THEIA Preliminary Definition", "role": "input", "icom": "I1", "from": "boundary", "to": "A0" },
+        { "label": "Phase II definition changes", "role": "input", "icom": "I2", "from": "boundary", "to": "A0" },
+        { "label": "Instructor feedback", "role": "input", "icom": "I3", "from": "boundary", "to": "A0" },
+        { "label": "Project specifications and FAQ", "role": "control", "icom": "C1", "from": "boundary", "to": "A0" },
+        { "label": "Course schedule", "role": "control", "icom": "C2", "from": "boundary", "to": "A0" },
+        { "label": "Document templates", "role": "control", "icom": "C3", "from": "boundary", "to": "A0" },
+        { "label": "RE methods and modeling rules", "role": "control", "icom": "C4", "from": "boundary", "to": "A0" },
+        { "label": "Final project plan", "role": "output", "icom": "O1", "from": "A0", "to": "boundary" },
+        { "label": "Process specification", "role": "output", "icom": "O2", "from": "A0", "to": "boundary" },
+        { "label": "Vision document", "role": "output", "icom": "O3", "from": "A0", "to": "boundary" },
+        { "label": "Phase II WRS", "role": "output", "icom": "O4", "from": "A0", "to": "boundary" },
+        { "label": "Prototype and user manual", "role": "output", "icom": "O5", "from": "A0", "to": "boundary" },
+        { "label": "Final presentation", "role": "output", "icom": "O6", "from": "A0", "to": "boundary" },
+        { "label": "Project team", "role": "mechanism", "icom": "M1", "from": "boundary", "to": "A0" },
+        { "label": "Generative AI", "role": "mechanism", "icom": "M2", "from": "boundary", "to": "A0" },
+        { "label": "Modeling and development tools", "role": "mechanism", "icom": "M3", "from": "boundary", "to": "A0" },
+        { "label": "Collaboration tools", "role": "mechanism", "icom": "M4", "from": "boundary", "to": "A0" }
+      ]
+    },
+    {
+      "node": "A0", "number": "TH-02", "title": "Engineer THEIA Requirements", "parent_box": "A0",
+      "boxes": [
+        { "id": "A1", "label": "Plan Project" },
+        { "id": "A2", "label": "Analyze Requirements" },
+        { "id": "A3", "label": "Specify and Model Requirements", "decomposed": true },
+        { "id": "A4", "label": "Define Product Vision" },
+        { "id": "A5", "label": "Develop Prototype and Presentation" },
+        { "id": "A6", "label": "Review and Submit Deliverables" }
+      ],
+      "arrows": [
+        { "label": "THEIA Preliminary Definition", "role": "input", "icom": "I1", "from": "boundary", "to": "A2" },
+        { "label": "Phase II definition changes", "role": "input", "icom": "I2", "from": "boundary", "to": "A2" },
+        { "label": "Instructor feedback", "role": "input", "icom": "I3", "from": "boundary", "to": ["A1", "A2"] },
+        { "label": "Project specifications and FAQ", "role": "control", "icom": "C1", "from": "boundary", "to": ["A1", "A2", "A6"] },
+        { "label": "Course schedule", "role": "control", "icom": "C2", "from": "boundary", "to": "A1" },
+        { "label": "Document templates", "role": "control", "icom": "C3", "from": "boundary", "to": ["A1", "A3", "A4"] },
+        { "label": "RE methods and modeling rules", "role": "control", "icom": "C4", "from": "boundary", "to": ["A3", "A6"] },
+        { "label": "Project plan", "role": "control", "from": "A1", "to": ["A2", "A3", "A4", "A5", "A6"] },
+        { "label": "Team activity record", "role": "input", "from": "A1", "to": "A6" },
+        { "label": "Issues and resolutions", "role": "input", "from": "A2", "to": "A3" },
+        { "label": "Stakeholder needs", "role": "input", "from": "A2", "to": "A4" },
+        { "label": "Revised scenarios", "role": "input", "from": "A2", "to": "A5" },
+        { "label": "Draft WRS", "role": "input", "from": "A3", "to": ["A5", "A6"] },
+        { "label": "Draft vision document", "role": "input", "from": "A4", "to": "A6" },
+        { "label": "Implemented features", "role": "control", "from": "A5", "to": "A4" },
+        { "label": "Phase I deliverables", "role": "input", "from": "A6", "to": "A2", "feedback": true },
+        { "label": "Review comments", "role": "control", "from": "A6", "to": "A3", "feedback": true },
+        { "label": "Final project plan", "role": "output", "icom": "O1", "from": "A6", "to": "boundary" },
+        { "label": "Process specification", "role": "output", "icom": "O2", "from": "A6", "to": "boundary" },
+        { "label": "Vision document", "role": "output", "icom": "O3", "from": "A6", "to": "boundary" },
+        { "label": "Phase II WRS", "role": "output", "icom": "O4", "from": "A6", "to": "boundary" },
+        { "label": "Prototype and user manual", "role": "output", "icom": "O5", "from": "A5", "to": "boundary" },
+        { "label": "Final presentation", "role": "output", "icom": "O6", "from": "A5", "to": "boundary" },
+        { "label": "Project team", "role": "mechanism", "icom": "M1", "from": "boundary", "layout_hint": "bottom bus",
+          "unbundles": [
+            { "label": "Project manager", "to": "A1" },
+            { "label": "Requirements analysts", "to": "A2" },
+            { "label": "Modeling lead", "to": "A3" },
+            { "label": "Vision author", "to": "A4" },
+            { "label": "Prototype developers", "to": "A5" },
+            { "label": "All team members", "to": "A6" }
+          ] },
+        { "label": "Generative AI", "role": "mechanism", "icom": "M2", "from": "boundary", "to": ["A2", "A3", "A4", "A5"], "layout_hint": "bottom bus" },
+        { "label": "Modeling and development tools", "role": "mechanism", "icom": "M3", "from": "boundary", "to": ["A3", "A5", "A6"], "layout_hint": "bottom bus" },
+        { "label": "Collaboration tools", "role": "mechanism", "icom": "M4", "from": "boundary", "to": ["A1", "A6"], "layout_hint": "bottom bus" }
+      ]
+    },
+    {
+      "node": "A3", "number": "TH-03", "title": "Specify and Model Requirements", "parent_box": "A3",
+      "boxes": [
+        { "id": "A31", "label": "Build Goal Models" },
+        { "id": "A32", "label": "Assign Responsibilities" },
+        { "id": "A33", "label": "Analyze Obstacles" },
+        { "id": "A34", "label": "Write Functional Specifications" }
+      ],
+      "arrows": [
+        { "label": "Issues and resolutions", "role": "input", "icom": "I1", "from": "boundary", "to": ["A31", "A34"] },
+        { "label": "Project plan", "role": "control", "icom": "C1", "from": "boundary", "to": "A34" },
+        { "label": "Document templates", "role": "control", "icom": "C2", "from": "boundary", "to": "A34" },
+        { "label": "RE methods and modeling rules", "role": "control", "icom": "C3", "from": "boundary", "to": ["A31", "A32", "A33"] },
+        { "label": "Review comments", "role": "control", "icom": "C4", "from": "boundary", "to": "A34" },
+        { "label": "Goal models", "role": "input", "from": "A31", "to": ["A32", "A33", "A34"] },
+        { "label": "Responsibility models", "role": "input", "from": "A32", "to": "A34" },
+        { "label": "Obstacle models", "role": "input", "from": "A33", "to": "A34" },
+        { "label": "New subgoals", "role": "input", "from": "A33", "to": "A31", "feedback": true },
+        { "label": "Draft WRS", "role": "output", "icom": "O1", "from": "A34", "to": "boundary" },
+        { "label": "Modeling lead", "role": "mechanism", "icom": "M1", "from": "boundary", "to": ["A31", "A32", "A33", "A34"], "layout_hint": "bottom bus" },
+        { "label": "Generative AI", "role": "mechanism", "icom": "M2", "from": "boundary", "to": ["A31", "A34"], "layout_hint": "bottom bus" },
+        { "label": "Modeling and development tools", "role": "mechanism", "icom": "M3", "from": "boundary", "to": ["A31", "A32", "A33"], "layout_hint": "bottom bus" }
+      ]
+    }
+  ]
+}
