@@ -2,7 +2,14 @@
 
 Cpt S 484 Phase II · Pancake Patrollers
 
-THEIA guides blind and low-vision students through campus buildings with spoken step-by-step directions, obstacle alerts, fall and lost detection, and an emergency contact. This prototype runs all four Phase I AS-IS/TO-BE scenarios (Stevie, Calvin, Mable, Emily) and the top-priority indoor-navigation sub-scenarios.
+THEIA guides blind and low-vision students through campus buildings with spoken step-by-step directions, obstacle alerts, fall and lost detection, an emergency contact, caretaker-assisted setup and class reminders. This prototype runs all four updated AS-IS/TO-BE scenarios and the top-priority indoor-navigation sub-scenarios:
+
+| Scenario | What it shows |
+| --- | --- |
+| 1 · Stevie: indoor navigation | "Take me to Room 205": beacons, "Walk ahead 9 steps, then turn left", elevator and call button, barometer floor check, wrong-turn recalculation, approaching and arrival |
+| 2 · Calvin: obstacles and falls | Chair detected about 9 steps ahead (STOP, tone, vibration, reroute), then a fall with a countdown and an emergency call with building, floor and nearest room. "I'm okay" cancels. |
+| 3 · Rosa: caretaker initial setup | Notice read aloud, voice choice on location sharing, voice caretaker invite, the caretaker's own phone (Caretaker app tab), permission, every setting read back for keep / change / remove, later schedule and contact updates, location shown to the caretaker only in an emergency |
+| 4 · Emily: class schedule and alternate routes | Suggestion about 20 minutes before class, accessible / fastest / quiet routes, cross-building trip, reroute around a blocked hallway, suggestions on and off |
 
 You can run it three ways:
 
@@ -103,13 +110,16 @@ theia-prototype/
 ├── css/style.css            Black-and-white mockup styling; full-screen layout on phones
 ├── js/engine.js             Pure logic (no DOM), unit-tested in Node:
 │                              building model (Sloan Hall 2 floors, Dana Hall 3 floors),
-│                              turn-aware Dijkstra route planner, route options,
+│                              turn-aware Dijkstra route planner, route options
+│                              (accessible / fastest / quiet), hallway closures,
 │                              spoken-instruction generation, live guidance,
 │                              "where am I" / "around me", destination search,
-│                              voice-command parser, lost detector, sensor models
-├── js/app.js                The app: 9 mockup screens, voice in/out, guidance loop,
-│                              obstacle / fall / lost / heat safety logic, map,
-│                              sensors panel, event log, scenario runner,
+│                              voice-command and contact (name + phone) parser,
+│                              lost detector, sensor models
+├── js/app.js                The app: 9 mockup screens + setup screens, voice in/out,
+│                              guidance loop, obstacle / fall / lost / heat safety logic,
+│                              caretaker invite, permission and read-back, the caretaker's
+│                              phone (console tab), map, sensors panel, event log, scenario runner,
 │                              native bridge (Capacitor plugins on Android/iOS)
 ├── test/engine.test.js      Engine unit tests (npm test)
 ├── server.js                Zero-dependency local web server (npm start)
@@ -131,9 +141,12 @@ theia-prototype/
 | Wording of spoken directions | `instructions()` and `transitionText()` in `js/engine.js` |
 | Voice commands | `parseCommand()` in `js/engine.js`, handled in `handleCommand()` in `js/app.js` |
 | Lost-detection rules | `LostDetector` in `js/engine.js` |
+| Route option labels, crowded hallways | `routeOptions()` and `crowd` in `js/engine.js` |
+| Caretaker flow (invite, permission, read-back, later updates) | "caretaker" section and `renderCaretaker()` in `js/app.js` |
 | Screens | `SCREENS` in `js/app.js` |
 | Demo scenarios | `SCENARIOS` in `js/app.js` |
-| Class schedule and default emergency contact | `SCHEDULE` and `DEFAULTS` at the top of `js/app.js` |
+| Demo class schedule, demo and fresh-install profiles | `DEMO_SCHEDULE`, `DEFAULTS` and `FRESH` at the top of `js/app.js` |
+| When class suggestions fire | `SUGGEST_BEFORE_MIN` (20 minutes) in `js/app.js` |
 
 ## How the native app differs from the browser
 
@@ -150,6 +163,8 @@ If a native plugin isn't available, the app falls back to the browser API, then 
 
 ## Assumptions and simulated parts
 
-The building, BLE positioning, camera object recognition and sign reading, ultrasonic range, barometer, temperature, GPS and emergency calls are **simulated** in the console. The Sensors tab labels every sensor as DEVICE or SIMULATED. The full assumption list (A1–A10) and the scenario-by-scenario assessment are in the app's **Docs & assumptions** tab and in the User Manual doc.
+The building, BLE positioning, camera object recognition and sign reading, ultrasonic range, barometer, temperature, GPS, hallway-closure alerts, the caretaker's phone, and emergency calls and texts are **simulated** in the console. The Sensors tab labels every sensor as DEVICE or SIMULATED. The full assumption list (A1–A14) and the scenario-by-scenario assessment are in the app's **Docs & assumptions** tab and in the User Manual doc.
+
+Scenarios load a demo profile each time they run (Rosa's loads a fresh install), which replaces the settings stored in the browser. Use **Controls → App data** to switch between a fresh install and the demo profile by hand.
 
 THEIA is a student prototype, not a medical device, and sends no real calls, texts or data.

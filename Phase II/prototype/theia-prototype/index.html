@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>THEIA Prototype — Pancake Patrollers</title>
-<meta name="claude:search" content="An interactive prototype of THEIA, an indoor navigation phone app for blind and low-vision students, shown in a black-and-white phone frame next to a simulation console with a building map. You can run guided scenarios, give voice or typed commands, inject obstacles, falls and signal loss, and watch the route, sensors and emergency outbox respond. Similar to a wayfinding or accessibility app demo.">
+<meta name="claude:search" content="An interactive prototype of THEIA, an indoor navigation phone app for blind and low-vision students, shown in a black-and-white phone frame next to a simulation console with a building map. You can run guided scenarios, give voice or typed commands, inject obstacles, blocked hallways, falls and signal loss, act as a caretaker on a second simulated phone, and watch the route, sensors and outbox respond. Similar to a wayfinding or accessibility app demo.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/700.css">
 <link rel="stylesheet" href="css/style.css">
@@ -39,15 +39,16 @@
       <span><i style="background:#111;border-radius:50%"></i>User (arrow = facing)</span>
       <span><i style="background:#0a5cff"></i>Planned route</span>
       <span><i style="background:#ffd84d"></i>Sensor range</span>
-      <span><i style="background:#d92d20"></i>Detected obstacle</span>
+      <span><i style="background:#d92d20"></i>Detected obstacle or closed hallway</span>
       <span><i style="border:2px dashed #b25e09;background:transparent"></i>Obstacle not yet sensed</span>
-      <span><i style="background:#fff0cc"></i>Crowded hallway</span>
+      <span><i style="background:#fff0cc"></i>Crowded at class change</span>
       <span><i style="background:#3d7bfd;border-radius:50%"></i>BLE beacon</span>
     </div>
 
     <div class="tabs" role="tablist">
       <button class="on" data-tab="scenarios">Scenarios</button>
       <button data-tab="controls">Controls</button>
+      <button data-tab="caretaker">Caretaker app</button>
       <button data-tab="sensors">Sensors</button>
       <button data-tab="log">Log &amp; outbox</button>
       <button data-tab="docs">Docs &amp; assumptions</button>
@@ -75,12 +76,13 @@
       <div class="ctrl">
         <button class="b" id="evChair">Place a chair ahead</button>
         <button class="b" id="evWrong">Make a wrong turn at next corner</button>
+        <button class="b" id="evBlock">Block a hallway on the route</button>
         <button class="b" id="evSignal">Lose positioning signal</button>
         <button class="b danger" id="evFall">Simulate a fall</button>
         <button class="b danger" id="evHeat">Heat / smoke detected</button>
         <button class="b" id="evClear">Clear obstacles</button>
       </div>
-      <div style="font-size:12px;color:#555;margin-bottom:10px">Tip: click a hallway cell on the map to place or remove a chair. THEIA only knows about it once its camera and ultrasonic sensors pick it up (within about 6 m).</div>
+      <div style="font-size:12px;color:#555;margin-bottom:10px">"Block a hallway" closes the full width of a hallway further along the route, as a building alert would; THEIA reroutes and says so. Tip: click a hallway cell on the map to place or remove a chair. THEIA only knows about it once its camera and ultrasonic sensors pick it up (within about 6 m).</div>
 
       <div class="group-h">Simulate speech (same parser as Hold to talk)</div>
       <form class="ctrl" id="sayForm"><input class="field" id="sayInput" style="max-width:340px;padding:8px 10px;font-size:14px" placeholder='e.g. "Take me to room 201"'><button class="b on">Say</button></form>
@@ -88,8 +90,19 @@
       <div class="group-h">Place the user</div>
       <div class="ctrl"><select id="startSel" class="field" style="max-width:340px;padding:8px;font-size:14px"></select><button class="b" id="startBtn">Move user here</button></div>
 
+      <div class="group-h">App data (stored on this device)</div>
+      <div class="ctrl"><button class="b" id="appFresh">Reset app (fresh install)</button><button class="b" id="appDemo">Load demo profile</button><span style="font-size:12px;color:#555">Fresh install: no contact, schedule or caretaker, and the notice is read on launch (Rosa). Demo profile: setup already done.</span></div>
+
       <div class="group-h">Device sensors</div>
       <div class="ctrl"><button class="b" id="enableSensors">Enable phone motion sensors</button><span style="font-size:12px;color:#555">On a phone: real accelerometer for step counting and fall detection (iOS asks for permission).</span></div>
+    </div>
+
+    <div class="panel" id="p-caretaker">
+      <div class="cg-phone">
+        <h3 id="cgTitle">Caretaker's phone · THEIA Caretaker</h3>
+        <div class="small" style="margin-top:-6px">A second, simulated device: what the invited caretaker sees and does on their own phone.</div>
+        <div id="cgBody"></div>
+      </div>
     </div>
 
     <div class="panel" id="p-sensors">
@@ -97,29 +110,30 @@
     </div>
 
     <div class="panel" id="p-log">
-      <div class="group-h" style="margin-top:0">Emergency outbox (simulated calls and texts)</div>
-      <div class="outbox" id="outbox"><div class="small">No emergency messages sent.</div></div>
+      <div class="group-h" style="margin-top:0">Outbox (simulated emergency calls, texts and caretaker invites)</div>
+      <div class="outbox" id="outbox"><div class="small">No messages sent.</div></div>
       <div class="group-h">Event log <button class="b" id="exportLog" style="margin-left:8px;font-size:11px;padding:3px 8px;border:1px solid #bbb;border-radius:6px;background:#fff">Export JSON</button></div>
       <div class="log" id="log"></div>
     </div>
 
     <div class="panel docs" id="p-docs"><h3 style="margin-top:0">How the scenarios are handled</h3>
-<p>Each AS-IS/TO-BE pair from our Phase I presentation is linked to the prototype feature that handles it and the code that runs. "Handled" means the TO-BE behavior runs end to end in the prototype. "Partly" means it runs, but depends on a simulated sensor or a documented assumption.</p>
+<p>Each updated AS-IS/TO-BE scenario is linked to the prototype feature that handles it. "Handled" means the TO-BE behavior runs end to end in the prototype. "Partly" means it runs, but depends on a simulated sensor or a documented assumption.</p>
 <table class="t">
 <thead><tr><th>Scenario (TO-BE)</th><th>What the prototype does</th><th>Screens</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td><b>1 · Stevie</b><br>THEIA asks for his location and destination, calculates the route and says "walk ahead 10 steps, then turn left".</td><td>Location comes from simulated BLE beacons. The destination is spoken, typed or picked from saved places. A turn-aware Dijkstra planner finds the route. Instructions are generated from it ("Walk ahead 9 steps, then turn left."). There is a warning 2 cells before the turn, a vibration 1 cell before it, and "Turn left" at the corner. Walking into a wall triggers a "Stop. Wall ahead." warning.</td><td>1, 2, 3, 4</td><td class="ok">Handled</td></tr>
-<tr><td><b>2 · Calvin</b><br>Sensors detect the obstacle, give an audio warning, recalculate and help him avoid it.</td><td>The obstacle is invisible to THEIA until it is within sensor range, about 6 m (simulated camera object recognition + wearable ultrasonic). Then THEIA shows the STOP screen, plays a warning tone and vibrates. The obstacle is added to the planner's blocked set and the route is recalculated. In a two-lane hallway this produces "Step to your right, then walk ahead…". If the hallway is fully blocked, it finds another way.</td><td>4, 5</td><td class="part">Handled (sensors simulated)</td></tr>
-<tr><td><b>3 · Mable</b><br>THEIA sees the destination is on another floor, gives directions to the elevator or stairs, and keeps guiding after she reaches the floor.</td><td>Floors and buildings are connected by elevator (accessible), stairs (not accessible) and an outdoor walkway. Route options show Elevator / Stairs / Back hallway. "Avoid stairs", set by the user or a caretaker, makes the elevator the recommendation. A simulated barometer tracks the ride and confirms the floor, then guidance continues.</td><td>2, 3, 4</td><td class="ok">Handled</td></tr>
-<tr><td><b>4 · Emily</b><br>THEIA detects she is lost, asks if she needs help, and if she asks for help or doesn't answer, contacts her emergency contact with her location.</td><td>Lost detection triggers on any of: walking in circles with no destination (fewer than 50% unique cells over 24 moves), 3 off-route events within 2 minutes, not moving for 60 s while navigating, or positioning failure. THEIA asks "Are you okay?" with a 30 s countdown. "Help", "Get help now" or no answer sends a simulated call and text with her building, floor and nearest room.</td><td>6, Help screen</td><td class="ok">Handled (call simulated)</td></tr>
+<tr><td><b>1 · Stevie: indoor navigation</b><br>"Take me to Room 205." Beacons find him; Room 205 is on floor 2. Step-by-step directions with a vibration and voice cue before each turn, the elevator and its call button, the barometer confirms floor 2, approaching and arrival announcements, and a recalculation after a wrong turn.</td><td>Location comes from simulated BLE beacons. A turn-aware Dijkstra planner finds the route and THEIA says "You're on floor 1 of Sloan Hall. Room 205 is on floor 2", then "Walk ahead 9 steps, then turn left." It warns 2 cells before each turn, vibrates 1 cell before it, and says "Turn left" at the corner. At the elevator it says "The call button is on your right", and a simulated barometer confirms the floor. Leaving the route triggers a warning, a recalculation and new directions. "Approaching Room 205" plays 2 cells out, then a chime on arrival.</td><td>2, 3, 4</td><td class="ok">Handled (beacons and barometer simulated)</td></tr>
+<tr><td><b>2 · Calvin: obstacles and falls</b><br>Chair detected about 9 steps ahead: STOP alert, tone, vibration, "Stop. Chair ahead in about 9 steps", reroute. Later a fall: "Did you fall? Are you okay?" with a countdown. "Help" or no answer contacts his emergency contact with building, floor and nearest room. "I'm okay" cancels.</td><td>The obstacle is unknown to THEIA until it is within sensor range, about 6 m or 9 steps (simulated camera object recognition plus wearable ultrasonic). Then THEIA shows STOP, plays a warning tone, vibrates and speaks. The chair is added to the planner's blocked set and the route is recalculated ("Step to your right, then walk ahead…"). The accelerometer pattern free-fall then impact opens the fall check. "Help", "Get help now" or no answer sends a simulated call and text with building, floor and nearest room. "I'm okay" cancels and directions resume.</td><td>4, 5, 6</td><td class="ok">Handled (obstacle sensing and call simulated)</td></tr>
+<tr><td><b>3 · Rosa: caretaker initial setup</b><br>Notice read aloud on first launch, location-sharing choice, "Invite a caretaker" with Marcus's name and number, Marcus accepts and completes setup with Rosa's permission, every setting read back and confirmed by voice, later schedule and contact updates, location visible to Marcus only in an emergency.</td><td>A fresh install reads the privacy and health notice aloud (not a medical device, doesn't replace a cane) and asks "Can THEIA share your location…? Say yes or no." "Invite a caretaker" asks for a name and phone number, which can be spoken in one sentence. The <b>Caretaker app</b> tab is Marcus's phone: accept the invite, ask permission, then enter language, units, avoid stairs, emergency contact and classes. Rosa hears each setting ("Setting 3 of 6, from Marcus. Avoid stairs: on. Keep, change, or remove?") and nothing is saved until she keeps it. Afterward Marcus can only edit the schedule and emergency contact, and Rosa hears each change. His app shows her location as hidden unless an emergency alert was sent.</td><td>1, 9, Setup screens</td><td class="ok">Handled (second phone simulated)</td></tr>
+<tr><td><b>4 · Emily: class schedule and alternate routes</b><br>About 20 minutes before class: "Your next class is in Dana Hall Room 310. Would you like directions?" Up to three routes (accessible, fastest, quiet). Elevator, walkway, up to floor 3. A blocked hallway causes a reroute she is told about. Suggestions can be turned off and back on.</td><td>The suggestion fires on the home screen when the next class is 20 minutes or less away. Routes are always offered in the same order: 1 Accessible route (no stairs), 2 Fastest route, 3 Quiet route (back hallway, avoids the main hallway that is crowded at class change). Identical routes are merged. "Block a hallway on the route" closes both lanes of a hallway ahead (a simulated building alert). THEIA replans and says "The south hallway on your route is blocked. I found a new route, about N steps longer." With suggestions off, the skipped suggestion is logged and nothing is said.</td><td>2, 3, 4, 8</td><td class="ok">Handled (closure feed and GPS simulated)</td></tr>
 <tr><td><b>Can't determine location</b></td><td>THEIA asks the user to move somewhere identifiable and retries every 7 s, up to 3 attempts. Then it says navigation is temporarily unavailable and offers the emergency contact. The user can also confirm their surroundings ("I am at room 206").</td><td>Location screen</td><td class="ok">Handled</td></tr>
 <tr><td><b>Wrong turn</b></td><td>THEIA notices the user has left the route, warns, recalculates from the new position and speaks new directions. Drifting into the other lane of the same hallway is corrected without an alarm.</td><td>4</td><td class="ok">Handled</td></tr>
-<tr><td><b>Who starts navigation</b></td><td>Typing, voice (Hold to talk) or a schedule suggestion that the user confirms ("Yes" / "Not now").</td><td>2, 8</td><td class="ok">Handled</td></tr>
-<tr><td><b>Who sets preferences</b></td><td>The user (Settings screen or voice). A caretaker can be invited and is logged as the one making changes. Accessibility staff are an assumption (no separate login in the prototype).</td><td>9</td><td class="part">Partly</td></tr>
-<tr><td><b>Destinations and route types</b></td><td>Classrooms, lecture halls, offices, labs, restrooms, elevators and entrances in two buildings. Fastest, accessible (no stairs) and fewer-people routes.</td><td>2, 3</td><td class="ok">Handled</td></tr>
+<tr><td><b>Who starts navigation</b></td><td>Typing, voice (Hold to talk), saved places, or a schedule suggestion that the user confirms ("Yes" / "Not now").</td><td>2, 8</td><td class="ok">Handled</td></tr>
+<tr><td><b>Who sets preferences</b></td><td>The user (Settings or voice) or an invited caretaker on their own phone, with the user's permission and confirmation. Every change is logged with who made it. Accessibility support staff are an assumption (no separate login).</td><td>9, Caretaker app</td><td class="part">Partly</td></tr>
+<tr><td><b>Destinations and route types</b></td><td>Classrooms, lecture halls, offices, labs, restrooms, elevators and entrances in two buildings. Accessible (no stairs), fastest and quiet routes.</td><td>2, 3</td><td class="ok">Handled</td></tr>
 <tr><td><b>When to give instructions</b></td><td>When navigation starts, before each turn (voice + vibration), when approaching the destination, and when the user leaves the route.</td><td>4</td><td class="ok">Handled</td></tr>
-<tr><td><b>When to recalculate</b></td><td>Wrong turn, a blocked route (obstacle), or a request for a different route ("avoid stairs", or picking again).</td><td>3, 4, 5</td><td class="ok">Handled</td></tr>
-<tr><td><b>How directions are given</b></td><td>Spoken step-by-step directions (Web Speech API), alert tones for important events, and vibration patterns (Vibration API, Android). On-screen text and arrows serve low-vision users and caretakers.</td><td>4–6</td><td class="ok">Handled</td></tr>
+<tr><td><b>When to recalculate</b></td><td>Wrong turn, a blocked route (obstacle or closed hallway), or a request for a different route ("Give me a different route", "Avoid stairs").</td><td>3, 4, 5</td><td class="ok">Handled</td></tr>
+<tr><td><b>How directions are given</b></td><td>Spoken step-by-step directions, alert tones for important events, and vibration patterns. On-screen text and arrows serve low-vision users and caretakers.</td><td>4–6</td><td class="ok">Handled</td></tr>
+<tr><td><b>Navigation failures</b></td><td>Retry positioning, ask the user to confirm their surroundings, and offer to contact the emergency contact (or campus safety if none is set).</td><td>Location screen</td><td class="ok">Handled</td></tr>
 </tbody></table>
 
 <h3>Phase II changes to the definition</h3>
@@ -142,6 +156,10 @@
 <li><b>A8. The user follows directions:</b> In Auto-walk and Phone pedometer modes, the simulated user turns where told. Manual mode lets the presenter break this assumption on purpose.</li>
 <li><b>A9. Voice input:</b> Speech recognition depends on the browser (works in Chrome, Edge, and Safari on iOS). Otherwise a typed box is used. All voice commands also work through the console's "Simulate speech".</li>
 <li><b>A10. Demo timing:</b> Scenario countdowns are shortened (12–20 s instead of 30 s) and walking is sped up so the demo fits the presentation.</li>
+<li><b>A11. Caretaker app:</b> The caretaker has their own THEIA Caretaker app linked to the user's account. The prototype simulates that second phone in the console; invites are simulated text messages.</li>
+<li><b>A12. Hallway closures:</b> The building publishes closures (maintenance, spills, events) to THEIA, or THEIA's sensors detect a fully blocked hallway. The prototype simulates the alert.</li>
+<li><b>A13. Crowds:</b> The main (south) and center hallways are assumed crowded at class change. A real build would use timetable or occupancy data.</li>
+<li><b>A14. Language:</b> Setup stores a language, but the prototype's speech and screens are English only.</li>
 </ul>
 
 <h3>Known limitations (honest assessment)</h3>
@@ -149,11 +167,12 @@
 <li>Sensor inputs other than the phone's accelerometer, compass and microphone are simulated. The prototype shows the behavior and the decision logic, not real computer vision.</li>
 <li>Vibration doesn't work on iPhones (no Vibration API in Safari), so the phone frame shakes on screen instead.</li>
 <li>Pedometer mode advances along the route by counting real steps. It doesn't track real turns.</li>
-<li>Accessibility staff and caretaker logins are not separate accounts. Changes are tagged by role in the log.</li>
+<li>The caretaker's phone is simulated in the console, not a separate app or account. Accessibility staff have no login. Changes are tagged by role in the log.</li>
+<li>During read-back, classes can be kept or removed by voice but not edited. The caretaker can add them again.</li>
 </ul>
 
 <h3>Architecture</h3>
-<p><b>Engine</b> (pure logic, unit-tested in Node): the building graph; a Dijkstra planner over (cell, facing) with costs for turning and sidestepping; route options; instruction generation; live guidance; location description; "around me"; destination resolution (room numbers, spoken numbers, categories, building disambiguation); the command parser; lost detection; and sensor models. <b>App</b>: the nine screens from our Phase I mockup, speech output and input, alert tones and vibration, a 10 Hz guidance and safety loop, and the simulation console with scenario scripts that drive the same code paths as a real user.</p>
+<p><b>Engine</b> (pure logic, unit-tested in Node): the building graph; a Dijkstra planner over (cell, facing) with costs for turning and sidestepping; route options; instruction generation; live guidance; location description; "around me"; destination resolution (room numbers, spoken numbers, categories, building disambiguation); the command parser; lost detection; and sensor models. <b>App</b>: the nine screens from our Phase I mockup plus the setup screens (permission and read-back), the caretaker's phone, speech output and input, alert tones and vibration, a 10 Hz guidance and safety loop, and the simulation console with scenario scripts that drive the same code paths as a real user.</p>
 </div>
   </section>
 </div>

@@ -3,7 +3,16 @@ const assert = require('assert');
 const room = (b, f, label) => E.rooms.find(r => r.b === b && r.f === f && r.name === label);
 let pass = 0; const t = (name, fn) => { try { fn(); pass++; console.log('ok  ', name); } catch (e) { console.log('FAIL', name, '\n', e.message); process.exitCode = 1; } };
 
-t('Stevie: walk 9 steps then turn left', () => {
+t('Stevie (updated): Room 205 on floor 2 starts "Walk ahead 9 steps, then turn left" and uses the elevator', () => {
+  const opts = E.routeOptions({ b: 'sloan', f: 1, x: 5, y: 4 }, 'W', room('sloan', 2, 'Room 205'), {});
+  const ins = E.instructions(opts[0].path, 'Room 205');
+  console.log('     ', ins.steps.map(s => s.text));
+  assert.equal(opts[0].label, 'Accessible route');
+  assert.match(ins.steps[0].text, /^Walk ahead 9 steps, then turn left\./);
+  assert.ok(ins.steps.some(s => s.kind === 'transition' && s.mode === 'elevator' && s.toFloor === 2));
+});
+
+t('Walk 9 steps then turn left (Room 108)', () => {
   const r = E.plan({ b: 'sloan', f: 1, x: 17, y: 4 }, 'W', E.goalFor(room('sloan', 1, 'Room 108')));
   const ins = E.instructions(r.path, 'Room 108');
   console.log('     ', ins.steps.map(s => s.text));
@@ -22,7 +31,7 @@ t('Calvin: chair in lane -> sidestep, no long reroute', () => {
   assert.ok(r.path.length - base.path.length <= 2);
 });
 
-t('Mable: avoid stairs uses elevator; fastest uses stairs', () => {
+t('Floors: avoid stairs uses elevator; fastest uses stairs', () => {
   const start = room('sloan', 1, 'Main Entrance').door, dest = room('sloan', 2, 'Room 205');
   const opts = E.routeOptions(start, 'N', dest, { avoidStairs: true });
   console.log('     ', opts.map(o => `${o.recommended ? '*' : ' '} ${o.label} — ${o.detail}`));
@@ -65,6 +74,13 @@ t('Parser', () => {
   assert.equal(E.parseCommand('I am at room 104').intent, 'relocate');
   assert.equal(E.parseCommand('Dana Hall').intent, 'building');
   assert.equal(E.parseCommand('Turn off suggestions').on, false);
+  assert.equal(E.parseCommand('Turn on suggestions').on, true);
+  assert.equal(E.parseCommand('Keep').intent, 'keep');
+  assert.equal(E.parseCommand('Keep all').intent, 'keepall');
+  assert.equal(E.parseCommand('Change').intent, 'change');
+  assert.equal(E.parseCommand('Remove').intent, 'remove');
+  assert.equal(E.parseCommand('Give me a different route').intent, 'reroute');
+  assert.equal(E.parseCommand('Yes').intent, 'yes');
 });
 
 t('Nearest restroom by route', () => {
@@ -82,6 +98,33 @@ t('Where am I / around / live guidance', () => {
   const g = E.liveGuidance(r.path, 1, 'Room 108');
   console.log('     ', g.headline, g.arrow);
   assert.equal(g.arrow, 'left');
+});
+
+t('Emily: three distinct routes in fixed order (accessible, fastest, quiet)', () => {
+  const opts = E.routeOptions(room('sloan', 2, 'Room 214').door, 'N', room('dana', 3, 'Room 310'), {});
+  console.log('     ', opts.map(o => `${o.recommended ? '*' : ' '} ${o.label} — ${o.detail}`));
+  assert.deepEqual(opts.map(o => o.tag), ['accessible', 'fastest', 'quiet']);
+  assert.ok(!opts[0].stats.stairs && opts[0].stats.elevator);
+  assert.ok(opts[2].stats.crowdCells < opts[0].stats.crowdCells);
+});
+
+t('Blocked hallway: both lanes closed, a new route avoids them', () => {
+  const lanes = E.hallwayLanes({ b: 'dana', f: 1, x: 20, y: 12 });
+  assert.deepEqual(lanes.map(l => l.y), [11, 12]);
+  assert.equal(E.hallwayLanes({ b: 'dana', f: 1, x: 13, y: 12 }), null); // junction
+  const start = room('dana', 1, 'Main Entrance').door, goal = E.goalFor(room('dana', 1, 'Elevator'));
+  const blocked = new Set(lanes.map(E.key));
+  const r = E.plan(start, 'N', goal, { blocked });
+  assert.ok(r && !r.path.some(p => blocked.has(E.key(p))));
+});
+
+t('Caretaker contact parsing (voice)', () => {
+  assert.deepEqual(E.parseContact('Marcus, 509 555 0123'), { name: 'Marcus', phone: '(509) 555-0123', ok: true });
+  assert.equal(E.parseContact('my brother Marcus five oh nine five five five oh one two three').phone, '(509) 555-0123');
+  assert.equal(E.parseContact('Marcus').ok, false);
+  const inv = E.parseCommand('Invite Marcus at 509-555-0123');
+  assert.equal(inv.intent, 'invite'); assert.equal(inv.contact.name, 'Marcus');
+  assert.equal(E.parseCommand('Invite a caretaker').contact, null);
 });
 
 t('Lost detector: wandering', () => {

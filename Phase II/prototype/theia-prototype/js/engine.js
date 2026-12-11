@@ -122,8 +122,9 @@ const Engine = (() => {
   const isWalkable = c => walk.has(key(c));
   const roomAt = c => roomByDoor.get(key(c)) || null;
   const roomById = id => rooms.find(r => r.id === id);
-  // crowd model for "fewer people" routes: busy north hallway west half + center hallway at class change
-  const crowd = c => ((c.y === 4 || c.y === 5) && c.x <= 14) || ((c.x === 13 || c.x === 14) && c.y >= 4 && c.y <= 12) ? 1.6 : 0;
+  // crowd model for "quiet" routes: at class change the main (south) hallway between the stairs/entrance
+  // side and the elevator, and the center hallway, are crowded. The north and east hallways are the quiet back hallways.
+  const crowd = c => ((c.y === 11 || c.y === 12) && c.x >= 3 && c.x <= 25) || ((c.x === 13 || c.x === 14) && c.y >= 4 && c.y <= 12) ? 3 : 0;
 
   // ---------- planner: Dijkstra over (cell, facing) with turn & sidestep costs ----------
   const COST = { forward: 1, turn: 1.5, around: 3, sidestep: 2 };
@@ -183,7 +184,9 @@ const Engine = (() => {
     return { cells, elevator, stairs, walkway, floors, minutes, meters, crowdCells };
   }
 
-  // Build up to three distinct route options (screen 3 of the mockup)
+  // Build up to three distinct route options (screen 3 of the mockup), always in the same order:
+  // 1 accessible (no stairs), 2 fastest, 3 quiet (back hallways, avoids crowds). Identical routes are merged.
+  const OPTION_LABEL = { accessible: 'Accessible route', fastest: 'Fastest route', quiet: 'Quiet route' };
   function routeOptions(start, heading, room, prefs = {}, blocked) {
     const cands = [];
     const tryPlan = (tag, opts) => { const r = plan(start, heading, goalFor(room), { ...opts, blocked }); if (r) cands.push({ tag, ...r, stats: routeStats(r.path) }); };
@@ -193,20 +196,25 @@ const Engine = (() => {
     const sig = r => r.path.map(key).join(';');
     const seen = new Set(), out = [];
     for (const c of cands) { const s = sig(c); if (seen.has(s)) continue; seen.add(s); out.push(c); }
+    if (!out.length) return out;
     const minMin = Math.min(...out.map(o => o.stats.minutes));
+    const minCrowd = Math.min(...out.map(o => o.stats.crowdCells));
     for (const o of out) {
       const st = o.stats, tags = [];
-      o.label = st.walkway && o.tag !== 'quiet' ? 'Outdoor walkway' : st.elevator ? 'Elevator' : st.stairs ? 'Stairs' : o.tag === 'quiet' ? 'Back hallway' : 'Main hallway';
-      if (o.tag === 'quiet' && (st.elevator || st.stairs)) o.label = 'Back hallway' + (st.elevator ? ' + elevator' : ' + stairs');
+      o.label = OPTION_LABEL[o.tag];
+      if (st.elevator) tags.push('elevator'); else if (st.stairs) tags.push('stairs');
+      if (st.walkway) tags.push('outdoor walkway');
+      if (o.tag === 'quiet') tags.push('back hallway');
       if (!st.stairs) tags.push('no stairs');
-      if (st.minutes === minMin) tags.push('fastest');
-      if (o.tag === 'quiet') tags.push('fewer people');
+      if (st.minutes === minMin && !out.some(x => x.tag === 'fastest')) tags.push('fastest');
+      if (o.tag === 'quiet') tags.push('avoids crowds');
+      else if (st.crowdCells > minCrowd) tags.push('busy main hallway');
       o.detail = `${st.minutes} min, ${tags.join(', ')}`;
     }
-    // recommendation respects the user's preference
+    // recommendation respects the user's preference; the list order stays fixed
     const score = o => (prefs.avoidStairs && o.stats.stairs ? 1000 : 0) + o.stats.minutes + (o.tag === 'quiet' ? 0.5 : 0);
-    out.sort((a, b) => score(a) - score(b));
-    if (out.length) out[0].recommended = true;
+    const best = out.slice().sort((a, b) => score(a) - score(b))[0];
+    best.recommended = true;
     return out.slice(0, 3);
   }
 
@@ -334,6 +342,17 @@ const Engine = (() => {
     return { arrow: 'straight', headline: 'Continue ahead', cells: 0 };
   }
 
+  // ---------- hallway closures ----------
+  // Both lanes of a hallway at cell c (so a closure blocks the whole hallway width). Null at junctions and doors.
+  function hallwayLanes(c) {
+    if (roomAt(c) || !isWalkable(c)) return null;
+    const vx = [[1, 2], [13, 14], [26, 27]].find(p => p.includes(c.x));
+    const hy = [[4, 5], [11, 12]].find(p => p.includes(c.y));
+    if (hy && !vx) return hy.map(y => ({ b: c.b, f: c.f, x: c.x, y }));
+    if (vx && !hy) return vx.map(x => ({ b: c.b, f: c.f, x, y: c.y }));
+    return null;
+  }
+
   // ---------- location description ----------
   function hallwayName(c) {
     if (c.y === 4 || c.y === 5) return 'north hallway';
@@ -444,6 +463,22 @@ const Engine = (() => {
     return best && best.room;
   }
 
+  // ---------- contact parsing: "Marcus, 509 555 0123" or "Marcus five oh nine five five five ..." ----------
+  const DIGIT_WORD = { zero: '0', oh: '0', o: '0', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9' };
+  function parseContact(text) {
+    const words = norm(String(text).replace(/(\d)[-.()\s]+(?=\d)/g, '$1')).split(' ').filter(Boolean);
+    let digits = '', nameWords = [];
+    const skip = new Set(['his', 'her', 'their', 'name', 'is', 'and', 'number', 'phone', 'the', 'at', 'my', 'caretaker', 'contact', 'invite', 'a', 'emergency', 'it', 's', 'call', 'brother', 'sister', 'mom', 'dad']);
+    for (const w of words) {
+      if (/^\d+$/.test(w)) digits += w;
+      else if (DIGIT_WORD[w] !== undefined && (digits.length || w !== 'o')) digits += DIGIT_WORD[w];
+      else if (!digits && !skip.has(w)) nameWords.push(w);
+    }
+    const name = nameWords.slice(0, 3).map(cap).join(' ');
+    const phone = digits.length === 10 ? `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}` : digits.length >= 7 ? digits : '';
+    return { name, phone, ok: !!(name && phone) };
+  }
+
   // ---------- command parsing (voice or text) ----------
   function parseCommand(text) {
     const t = norm(text);
@@ -464,7 +499,12 @@ const Engine = (() => {
     if (m(/\buse steps|in steps\b/)) return { intent: 'units', units: 'steps' };
     if (m(/\b(avoid stairs|no stairs|accessible route)\b/)) return { intent: 'stairs', avoid: true };
     if (m(/\b(allow stairs|use stairs|fastest route)\b/)) return { intent: 'stairs', avoid: false };
-    if (m(/\binvite (a )?caretaker\b/)) return { intent: 'invite' };
+    if ((r = m(/\binvite (?:a )?(?:caretaker|caregiver|helper)?\s*(.*)$/))) { const c = parseContact(r[1] || ''); return { intent: 'invite', contact: c.ok ? c : null }; }
+    if (m(/^(keep all|confirm all|keep everything|all correct|they re all correct)$/)) return { intent: 'keepall' };
+    if (m(/^(keep|keep it|keep that|confirm|confirmed|correct|that s correct|that s right|right)$/)) return { intent: 'keep' };
+    if (m(/^(change|change it|change that|edit|edit it)$/)) return { intent: 'change' };
+    if (m(/^(remove|remove it|remove that|delete|delete it|delete that)$/)) return { intent: 'remove' };
+    if (m(/\b(different|another|other|new) (route|way)\b/)) return { intent: 'reroute' };
     if (m(/\b(repeat|say (that )?again|what did you say)\b/)) return { intent: 'repeat' };
     if (m(/\b(stop|cancel|end) (navigation|route|directions)\b/) || t === 'stop' || t === 'cancel') return { intent: 'stop' };
     if (m(/\b(try again|retry)\b/)) return { intent: 'retry' };
@@ -525,7 +565,7 @@ const Engine = (() => {
     rooms, landmarks, beacons, links, rel, rotate, step, dirOf, key, same, isWalkable, roomAt, roomById, crowd,
     plan, goalFor, routeOptions, routeStats, maneuvers, instructions, liveGuidance, fmtDist,
     describeLocation, hallwayName, nearestRoom, around, readSign, resolve, nearestByRoute, parseCommand,
-    linkMode, LostDetector, beaconReadings, pressureFor, rangeAhead,
+    linkMode, LostDetector, beaconReadings, pressureFor, rangeAhead, parseContact, hallwayLanes,
   };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
