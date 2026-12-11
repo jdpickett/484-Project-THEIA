@@ -149,3 +149,12 @@ table.t th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:va
   .console.open{display:block}
   .console-toggle{display:block;position:fixed;right:0;top:46%;z-index:21;background:#111;color:#fff;border:0;border-radius:0 8px 8px 0;padding:10px 6px;font-size:11px;font-weight:700;opacity:.8;writing-mode:vertical-rl;transform:rotate(180deg)}
 }
+
+/* home: today's classes */
+.sched{display:flex;flex-direction:column;gap:6px}
+.sched-h{display:flex;justify-content:space-between;align-items:center}
+.sched-row{display:grid;grid-template-columns:72px 1fr;gap:8px;text-align:left;border:0;border-top:1px solid var(--line, #ccc);background:none;padding:8px 0;font-size:15px;color:inherit;width:100%}
+.sched-row .t{font-weight:800}
+.sched-row.next{background:var(--soft);border-radius:8px;border-top-color:transparent;padding:8px 6px;margin:0 -6px;width:calc(100% + 12px)}
+.sched-row.past{opacity:.55}
+.btn.add{padding:10px;font-size:15px}

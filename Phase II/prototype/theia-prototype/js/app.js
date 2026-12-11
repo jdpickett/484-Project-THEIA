@@ -60,8 +60,8 @@
     DEMO_SCHEDULE[0].start = t0.getTime(); DEMO_SCHEDULE[1].start = t0.getTime() + 2 * 3600e3;
   }
   resetDemoSchedule();
-  const schedule = () => prefs.schedule ? prefs.schedule.map((c, i) => ({ ...c, i, start: todayAt(c.time) })) : DEMO_SCHEDULE.map((c, i) => ({ ...c, i }));
-  const ownSchedule = () => { if (!prefs.schedule) prefs.schedule = DEMO_SCHEDULE.map(c => ({ course: c.course, roomId: c.roomId, time: hhmm(c.start) })); return prefs.schedule; };
+  const schedule = () => prefs.schedule ? prefs.schedule.map((c, i) => ({ ...c, i, start: c.at && Math.abs(c.at - now()) < 12 * 3600e3 ? c.at : todayAt(c.time) })) : DEMO_SCHEDULE.map((c, i) => ({ ...c, i }));
+  const ownSchedule = () => { if (!prefs.schedule) prefs.schedule = DEMO_SCHEDULE.map(c => ({ course: c.course, roomId: c.roomId, time: hhmm(c.start), at: c.start })); return prefs.schedule; };
   const nextClass = () => schedule().filter(c => c.start > now() - 5 * 60e3).sort((a, b) => a.start - b.start)[0];
   const SUGGEST_BEFORE_MIN = 20;   // suggest directions about 20 minutes before a class
 
@@ -262,6 +262,7 @@
       case 'retry': return S.posKnown ? speak('Your location is known.') : retryLocate();
       case 'relocate': return relocate(c.query);
       case 'nextclass': return showNextClass(true);
+      case 'addclass': return startAddClass();
       case 'suggestions': setPref('suggestions', c.on); return speak(`Class suggestions turned ${c.on ? 'on' : 'off'}.`);
       case 'volume': { const lv = ['Low', 'Medium', 'High']; const i = Math.max(0, Math.min(2, lv.indexOf(prefs.volume) + c.delta)); setPref('volume', lv[i]); return speak(`Voice volume ${lv[i].toLowerCase()}.`); }
       case 'units': setPref('units', c.units); if (S.route) rebuildInstructions(); return speak(`Distances will be given in ${c.units}.`);
@@ -786,6 +787,16 @@
     if (['home', 'schedule'].includes(S.screen)) render(true);
     speak(`${c.name} added a class to your schedule: ${k.course}, ${roomLabel(k.roomId)}, at ${clock(todayAt(k.time))}.`);
   }
+  function startAddClass() {
+    go('addclass', () => speak('Add a class. Type the course name, pick the room and the start time, then press Save.'));
+  }
+  function addClass(k) {
+    if (!k.course || !k.roomId || !k.time) return speak('Please enter the course name, room and start time.');
+    ownSchedule().push({ course: k.course, roomId: k.roomId, time: k.time }); savePrefs(); cgDirty();
+    log('SETTINGS', `Class added by user: ${k.course}, ${roomLabel(k.roomId)}, ${k.time}`);
+    go('home');
+    speak(`Added ${k.course}, ${roomLabel(k.roomId)}, at ${clock(todayAt(k.time))}.`);
+  }
   function removeClass(i, who) {
     const list = ownSchedule(); const k = list[i]; if (!k) return;
     list.splice(i, 1); savePrefs(); cgDirty();
@@ -865,7 +876,7 @@
 
     home: () => {
       const d = S.posKnown ? E.describeLocation(S.pos) : null;
-      const c = nextClass(); const r = c && E.roomById(c.roomId);
+      const c = nextClass(); const list = schedule().sort((a, b) => a.start - b.start);
       return `${bar(false)}
       <div class="scroll">
         ${S.navigating ? `<button class="btn black" data-act="resume">Resume directions to ${esc(S.dest.name)}</button>` : ''}
@@ -873,9 +884,6 @@
         <div class="card" aria-live="polite">
           <div class="small">You are in</div>
           ${d ? `<div class="big">${esc(d.building)}, Floor ${d.floor}</div><div style="font-size:14px">${esc(d.near)}</div>` : '<div class="big">Location unknown</div><div style="font-size:14px">Positioning unavailable</div>'}
-          <hr>
-          <div class="small">Next class</div>
-          ${c ? `<div class="big">${esc(r.name)}, ${esc(bname(r.b))}</div><div style="font-size:14px">${clock(c.start)}</div>` : `<div class="big">${schedule().length ? 'No more classes today' : 'No classes yet'}</div>`}
         </div>
         <div class="tiles">
           <button class="tile" data-act="goto">Go to a place</button>
@@ -884,6 +892,11 @@
           <button class="tile" data-act="settings">Settings</button>
         </div>
         <button class="btn sos" data-act="sos">SOS</button>
+        <div class="card sched">
+          <div class="sched-h"><span class="small">Today's classes</span><button class="pill" data-act="schedule">Edit</button></div>
+          ${list.length ? list.map(k => { const kr = E.roomById(k.roomId); const isNext = c && k.i === c.i; return `<button class="sched-row${isNext ? ' next' : ''}${k.start < now() - 5 * 60e3 ? ' past' : ''}" data-dest="${esc(k.roomId)}" aria-label="${esc(`${clock(k.start)}, ${k.course}, ${kr ? kr.name + ', ' + bname(kr.b) : ''}${isNext ? ', next class' : ''}. Tap for directions.`)}"><span class="t">${clock(k.start)}</span><span><b>${esc(k.course)}</b><br><span class="small">${kr ? esc(kr.name + ', ' + bname(kr.b)) : 'Unknown room'}${isNext ? ' · Next' : ''}</span></span></button>`; }).join('') : '<div style="font-size:14px">No classes yet.</div>'}
+          <button class="btn add" data-act="addclass">+ Add a class</button>
+        </div>
       </div>${talkBtn()}`;
     },
 
@@ -1004,9 +1017,24 @@
       return `${bar()}
       <div class="scroll">
         <div class="h1">Class schedule</div>
-        ${list.length ? list.map(c => `<div class="card" style="font-size:14px"><div class="big">${esc(c.course)}</div>${clock(c.start)} · ${esc(roomLabel(c.roomId))}${c.by ? `<div class="small">Added by ${esc(c.by)}</div>` : ''}<button class="pill" data-delclass="${c.i}" style="margin-top:6px">Remove</button></div>`).join('') : '<div>No classes yet. Your caretaker can add them.</div>'}
+        ${list.length ? list.map(c => `<div class="card" style="font-size:14px"><div class="big">${esc(c.course)}</div>${clock(c.start)} · ${esc(roomLabel(c.roomId))}${c.by ? `<div class="small">Added by ${esc(c.by)}</div>` : ''}<button class="pill" data-delclass="${c.i}" style="margin-top:6px">Remove</button></div>`).join('') : '<div>No classes yet. Add one, or your caretaker can add them.</div>'}
+        <button class="btn black" data-act="addclass">+ Add a class</button>
       </div>${talkBtn()}`;
     },
+
+    addclass: () => `${bar()}
+      <div class="scroll">
+        <div class="h1">Add a class</div>
+        <form id="classForm" style="display:flex;flex-direction:column;gap:8px">
+          <label class="small" for="acCourse">Course</label>
+          <input class="field" id="acCourse" placeholder="For example, CptS 484" aria-label="Course name">
+          <label class="small" for="acRoom">Room</label>
+          <select class="field" id="acRoom" aria-label="Room">${roomOptions()}</select>
+          <label class="small" for="acTime">Start time</label>
+          <input class="field" id="acTime" type="time" aria-label="Start time">
+          <button class="btn black">Save</button>
+        </form>
+      </div>${talkBtn()}`,
 
     permission: () => `<div class="bar"><span class="brand">THEIA</span><span class="brand">SETUP</span></div>
       <div class="scroll">
@@ -1089,7 +1117,7 @@
   // ---------------- phone event wiring ----------------
   const ACTIONS = {
     back: () => {
-      const parent = { whereto: 'home', pick: 'whereto', around: 'home', nextclass: 'home', settings: 'home', invite: 'settings', schedule: 'settings', locfail: 'home', obstacle: 'nav' };
+      const parent = { whereto: 'home', pick: 'whereto', around: 'home', nextclass: 'home', settings: 'home', invite: 'settings', schedule: 'settings', addclass: 'home', locfail: 'home', obstacle: 'nav' };
       if (S.screen === 'nav') return stopNavigation(true);
       if (S.screen === 'invite') S.capture = null;
       if (S.screen === 'whereto') { S.pending = null; S.searchMsg = ''; }
@@ -1098,7 +1126,7 @@
     shareYes: () => acceptDisclaimer(true), shareNo: () => acceptDisclaimer(false), readNotice,
     permYes: () => answerPermission(true), permNo: () => answerPermission(false),
     rvKeep: () => reviewAnswer('keep'), rvChange: () => reviewAnswer('change'), rvRemove: () => reviewAnswer('remove'), rvKeepAll: () => reviewAnswer('keepall'),
-    schedule: () => go('schedule'),
+    schedule: () => go('schedule'), addclass: startAddClass,
     goto: () => { S.pending = null; S.searchMsg = ''; S.searchQuery = ''; go('whereto', () => speak('Where to? Say or type a place.')); },
     whereami: whereAmI, around: showAround, sign: readSign,
     settings: () => go('settings'), invite: () => startInvite(null),
@@ -1136,6 +1164,7 @@
       if (e.target.id === 'searchForm') { const v = $('#searchInput').value.trim(); if (v) { log('USER', `Typed destination "${v}"`); requestDestination(v); } }
       if (e.target.id === 'sheetForm') handleCommand($('#sheetInput').value, 'typed');
       if (e.target.id === 'relocForm') relocate($('#relocInput').value);
+      if (e.target.id === 'classForm') addClass({ course: $('#acCourse').value.trim(), roomId: $('#acRoom').value, time: $('#acTime').value });
       if (e.target.id === 'inviteForm') {
         const name = $('#cgName').value.trim(), phone = $('#cgPhone').value.trim();
         if (!name || !phone) return speak('Please enter a name and a phone number.');

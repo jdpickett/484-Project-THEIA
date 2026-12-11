@@ -508,6 +508,7 @@ const Engine = (() => {
     if (m(/\b(repeat|say (that )?again|what did you say)\b/)) return { intent: 'repeat' };
     if (m(/\b(stop|cancel|end) (navigation|route|directions)\b/) || t === 'stop' || t === 'cancel') return { intent: 'stop' };
     if (m(/\b(try again|retry)\b/)) return { intent: 'retry' };
+    if (m(/\badd (a |another )?class\b|\badd to (my )?schedule\b/)) return { intent: 'addclass' };
     if (m(/\b(next class|my schedule|when is my class)\b/)) return { intent: 'nextclass' };
     if (m(/\bsave (this )?(place|destination)\b/)) return { intent: 'save' };
     if ((r = m(/\b(?:i m|i am) (?:at|near|in front of|outside|by) (.+)$/))) return { intent: 'relocate', query: r[1] };

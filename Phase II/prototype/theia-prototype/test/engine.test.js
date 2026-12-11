@@ -125,6 +125,9 @@ t('Caretaker contact parsing (voice)', () => {
   const inv = E.parseCommand('Invite Marcus at 509-555-0123');
   assert.equal(inv.intent, 'invite'); assert.equal(inv.contact.name, 'Marcus');
   assert.equal(E.parseCommand('Invite a caretaker').contact, null);
+  assert.equal(E.parseCommand('Add a class').intent, 'addclass');
+  assert.equal(E.parseCommand('add to my schedule').intent, 'addclass');
+  assert.equal(E.parseCommand('my schedule').intent, 'nextclass');
 });
 
 t('Lost detector: wandering', () => {
