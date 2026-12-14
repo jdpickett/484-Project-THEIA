@@ -1,0 +1,26 @@
+digraph RM2_Environment_Agents {
+  graph [rankdir=LR, ranksep=0.6, nodesep=0.15, fontname="Helvetica"];
+  node  [fontname="Helvetica", fontsize=11, style=filled, margin="0.15,0.06"];
+  edge  [arrowhead=none];
+  U  [label="Primary User", shape=hexagon, fillcolor="#ffd9b3"];
+  C  [label="Caretaker", shape=hexagon, fillcolor="#ffd9b3"];
+  EC [label="Emergency Contact", shape=hexagon, fillcolor="#ffd9b3"];
+  BA [label="Building\nAdministrator", shape=hexagon, fillcolor="#ffd9b3"];
+  E2  [label="E2: Tells THEIA where\nthey are when asked", shape=parallelogram, fillcolor="#ffff99", penwidth=3];
+  E4  [label="E4: Follows spoken\ndirections", shape=parallelogram, fillcolor="#ffff99", penwidth=3];
+  E5  [label="E5: Keeps using cane\nor guide dog", shape=parallelogram, fillcolor="#ffff99", penwidth=3];
+  E6  [label="E6: Wears the optional\ntemperature sensor", shape=parallelogram, fillcolor="#ffff99", penwidth=3];
+  E9  [label="E9: Picks a route or\naccepts the default", shape=parallelogram, fillcolor="#ffff99", penwidth=3];
+  E11 [label="E11: Reviews and\nconfirms settings", shape=parallelogram, fillcolor="#ffff99", penwidth=3];
+  E8  [label="E8: Enters the class\nschedule", shape=parallelogram, fillcolor="#ffff99", penwidth=3];
+  E10 [label="E10: Enters correct\nsetup information", shape=parallelogram, fillcolor="#ffff99", penwidth=3];
+  E7  [label="E7: Responds to\nthe alert", shape=parallelogram, fillcolor="#ffff99", penwidth=3];
+  E1  [label="E1: Installs BLE beacons\nand provides a digital map", shape=parallelogram, fillcolor="#ffff99", penwidth=3];
+  E3  [label="E3: Keeps map and\nclosures current", shape=parallelogram, fillcolor="#ffff99", penwidth=3];
+  node [label="", shape=circle, width=0.15, fixedsize=true, fillcolor="#ff4d4d"];
+  U -> u2 -> E2;  U -> u4 -> E4;  U -> u5 -> E5;
+  U -> u6 -> E6;  U -> u9 -> E9;  U -> u11 -> E11;
+  C -> c8 -> E8;  C -> c10 -> E10;
+  EC -> ec7 -> E7;
+  BA -> ba1 -> E1; BA -> ba3 -> E3;
+}
