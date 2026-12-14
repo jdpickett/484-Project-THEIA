@@ -1,0 +1,32 @@
+digraph GM6_Usable_And_Adaptable {
+  graph [rankdir=BT, nodesep=0.3, ranksep=0.5, fontname="Helvetica"];
+  node  [fontname="Helvetica", fontsize=11, style=filled, margin="0.15,0.06"];
+  edge  [arrowhead=normal];
+  G5 [label="G5: Maintain [Usable And Adaptable\nFor Every VI User]", shape=parallelogram, fillcolor="#d5ffff"];
+  G51 [label="Maintain [Fully Usable\nWithout Sight]", shape=parallelogram, fillcolor="#d5ffff"];
+  G52 [label="Maintain [Works Anywhere,\nHands-Free]", shape=parallelogram, fillcolor="#d5ffff"];
+  G53 [label="Maintain [Routes Fit\nUser Comfort]", shape=parallelogram, fillcolor="#d5ffff"];
+  G54 [label="Maintain [Customizable\nAnd Extensible]", shape=parallelogram, fillcolor="#d5ffff"];
+  NFR4 [label="NFR4: Works with VoiceOver/TalkBack;\ndestination set in 3 or fewer steps", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  NFR5 [label="NFR5: Runs on current iOS/Android,\noffline, with the phone in a pocket", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  NFR3 [label="NFR3: Routes scored by comfort\nprofile (stairs, crowds, turns)", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  NFR6 [label="NFR6: Settings and language by voice;\nnew languages and sensors\nwithout core code changes", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  r_G5_0 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  r_G5_0 -> G5;
+  G51 -> r_G5_0 [arrowhead=none];
+  G52 -> r_G5_0 [arrowhead=none];
+  G53 -> r_G5_0 [arrowhead=none];
+  G54 -> r_G5_0 [arrowhead=none];
+  r_G51_1 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  r_G51_1 -> G51;
+  NFR4 -> r_G51_1 [arrowhead=none];
+  r_G52_2 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  r_G52_2 -> G52;
+  NFR5 -> r_G52_2 [arrowhead=none];
+  r_G53_3 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  r_G53_3 -> G53;
+  NFR3 -> r_G53_3 [arrowhead=none];
+  r_G54_4 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  r_G54_4 -> G54;
+  NFR6 -> r_G54_4 [arrowhead=none];
+}
