@@ -1,0 +1,22 @@
+digraph GM1_THEIA_Overview {
+  graph [rankdir=BT, nodesep=0.35, ranksep=0.45, fontname="Helvetica"];
+  node  [fontname="Helvetica", fontsize=11, style=filled, margin="0.15,0.06"];
+  edge  [arrowhead=normal];
+  G0 [label="Achieve [VI User Travels Indoors\nSafely and Independently]", shape=parallelogram, fillcolor="#d5ffff"];
+  G1 [label="G1: Achieve [Navigate\nIndependently Indoors]", shape=parallelogram, fillcolor="#d5ffff"];
+  G2 [label="G2: Achieve [Arrive On Time]", shape=parallelogram, fillcolor="#d5ffff"];
+  G3 [label="G3: Maintain [Navigate Safely]", shape=parallelogram, fillcolor="#d5ffff"];
+  G4 [label="G4: Achieve [Help Quickly\nIn Emergencies]", shape=parallelogram, fillcolor="#d5ffff"];
+  G5 [label="G5: Maintain [Usable And Adaptable\nFor Every VI User]", shape=parallelogram, fillcolor="#d5ffff"];
+  G6 [label="G6: Maintain [Accurate, Reliable\nAnd Private]", shape=parallelogram, fillcolor="#d5ffff"];
+  G7 [label="G7: Achieve [Easy Setup With\nUser In Control]", shape=parallelogram, fillcolor="#d5ffff"];
+  r_G0_0 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  r_G0_0 -> G0;
+  G1 -> r_G0_0 [arrowhead=none];
+  G2 -> r_G0_0 [arrowhead=none];
+  G3 -> r_G0_0 [arrowhead=none];
+  G4 -> r_G0_0 [arrowhead=none];
+  G5 -> r_G0_0 [arrowhead=none];
+  G6 -> r_G0_0 [arrowhead=none];
+  G7 -> r_G0_0 [arrowhead=none];
+}
