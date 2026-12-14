@@ -1,0 +1,26 @@
+digraph GM8_Safety_Quality {
+  graph [rankdir=BT, nodesep=0.3, ranksep=0.5, fontname="Helvetica"];
+  node  [fontname="Helvetica", fontsize=11, style=filled, margin="0.15,0.06"];
+  edge  [arrowhead=normal];
+  GS [label="Maintain [Safety Never Traded Away]\n(G3, G4)", shape=parallelogram, fillcolor="#d5ffff"];
+  GS1 [label="Maintain [Warnings\nIn Time]", shape=parallelogram, fillcolor="#d5ffff"];
+  GS2 [label="Avoid [False Emergency\nAlarms]", shape=parallelogram, fillcolor="#d5ffff"];
+  GS3 [label="Achieve [Emergency Alert\nDelivered]", shape=parallelogram, fillcolor="#d5ffff"];
+  NFR1 [label="NFR1: Obstacle warnings at least 2 s\nbefore contact; stop the user\nwhen position is uncertain", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  NFR9 [label="NFR9: Check on user within 5 s;\ncountdown 10-60 s (default 30);\n\"Help\" alerts at once", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  NFR13 [label="NFR13: Alert sent within 60 s by data\nand SMS; retried until delivered;\nuser told the status", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  r_GS_0 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  r_GS_0 -> GS;
+  GS1 -> r_GS_0 [arrowhead=none];
+  GS2 -> r_GS_0 [arrowhead=none];
+  GS3 -> r_GS_0 [arrowhead=none];
+  r_GS1_1 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  r_GS1_1 -> GS1;
+  NFR1 -> r_GS1_1 [arrowhead=none];
+  r_GS2_2 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  r_GS2_2 -> GS2;
+  NFR9 -> r_GS2_2 [arrowhead=none];
+  r_GS3_3 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  r_GS3_3 -> GS3;
+  NFR13 -> r_GS3_3 [arrowhead=none];
+}
