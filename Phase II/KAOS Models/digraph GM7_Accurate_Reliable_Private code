@@ -1,0 +1,32 @@
+digraph GM7_Accurate_Reliable_Private {
+  graph [rankdir=BT, nodesep=0.3, ranksep=0.5, fontname="Helvetica"];
+  node  [fontname="Helvetica", fontsize=11, style=filled, margin="0.15,0.06"];
+  edge  [arrowhead=normal];
+  G6 [label="G6: Maintain [Accurate, Reliable\nAnd Private]", shape=parallelogram, fillcolor="#d5ffff"];
+  G61 [label="Maintain [Accurate\nAnd Responsive]", shape=parallelogram, fillcolor="#d5ffff"];
+  G62 [label="Maintain [Reliable And\nTechnically Feasible]", shape=parallelogram, fillcolor="#d5ffff"];
+  G63 [label="Maintain [Location And Health\nData Private]", shape=parallelogram, fillcolor="#d5ffff"];
+  NFR2 [label="NFR2: Travel time estimates\nwithin 20% of actual", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  NFR7 [label="NFR7: Position within 2 m (90%);\ninstructions within 1 s;\nat most 10% battery per hour", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  NFR10 [label="NFR10: Core features work with\nthe phone alone; sensors\nprocessed on the device", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  NFR12 [label="NFR12: Closures reflected in routes;\nwarn when a map is out of date", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  NFR8 [label="NFR8: Data stays on the device unless\nshared by consent or in an emergency", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  NFR11 [label="NFR11: Health data protected with\nHIPAA safeguards; breach notice", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  r_G6_0 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  r_G6_0 -> G6;
+  G61 -> r_G6_0 [arrowhead=none];
+  G62 -> r_G6_0 [arrowhead=none];
+  G63 -> r_G6_0 [arrowhead=none];
+  r_G61_1 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  r_G61_1 -> G61;
+  NFR2 -> r_G61_1 [arrowhead=none];
+  NFR7 -> r_G61_1 [arrowhead=none];
+  r_G62_2 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  r_G62_2 -> G62;
+  NFR10 -> r_G62_2 [arrowhead=none];
+  NFR12 -> r_G62_2 [arrowhead=none];
+  r_G63_3 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  r_G63_3 -> G63;
+  NFR8 -> r_G63_3 [arrowhead=none];
+  NFR11 -> r_G63_3 [arrowhead=none];
+}
