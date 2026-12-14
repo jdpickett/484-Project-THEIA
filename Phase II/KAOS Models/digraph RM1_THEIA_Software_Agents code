@@ -1,0 +1,33 @@
+digraph RM1_THEIA_Software_Agents {
+  graph [rankdir=LR, ranksep=0.6, nodesep=0.15, fontname="Helvetica"];
+  node  [fontname="Helvetica", fontsize=11, style=filled, margin="0.15,0.06"];
+  edge  [arrowhead=none];
+  A1 [label="Navigation Engine\n(THEIA app)", shape=hexagon, fillcolor="#ffd9b3"];
+  FR1 [label="FR1: Accept destination;\nclarify if ambiguous", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  FR2 [label="FR2: Locate user and\nannounce location", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  FR3 [label="FR3: Offer up to\nthree routes", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  FR4 [label="FR4: Distances in calibrated\nsteps or feet, with landmarks", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  FR5 [label="FR5: Warn before turns;\nreroute if off route", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  FR6 [label="FR6: Guide floor changes\nand outdoor walkways", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  FR9 [label="FR9: Describe nearby places\nand read signs", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  FR10 [label="FR10: Suggest next class\nfrom the calendar", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  FR13 [label="FR13: Stop, retry and ask\nwhen location is lost", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  A2 [label="Safety Monitor\n(THEIA app)", shape=hexagon, fillcolor="#ffd9b3"];
+  FR7 [label="FR7: Detect and warn\nof obstacles", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  FR8 [label="FR8: Detect falls; alert\ncontacts; manual SOS", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  FR12 [label="FR12: Detect heat;\nguide evacuation", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  FR14 [label="FR14: Detect lost user;\noffer help", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  FR17 [label="FR17: Adapt to low light\nand noise", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  FR18 [label="FR18: Limited safety mode\nin unmapped buildings", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  A3 [label="Setup and Privacy Manager\n(THEIA app)", shape=hexagon, fillcolor="#ffd9b3"];
+  FR11 [label="FR11: Guided setup; settings\nby voice; invite caretaker", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  FR15 [label="FR15: Caretaker setup with\nconsent and read-back", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  FR16 [label="FR16: Disclaimer and\nlocation-sharing consent", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  node [label="", shape=circle, width=0.15, fixedsize=true, fillcolor="#ff4d4d"];
+  A1 -> r1 -> FR1;   A1 -> r2 -> FR2;   A1 -> r3 -> FR3;
+  A1 -> r4 -> FR4;   A1 -> r5 -> FR5;   A1 -> r6 -> FR6;
+  A1 -> r9 -> FR9;   A1 -> r10 -> FR10; A1 -> r13 -> FR13;
+  A2 -> r7 -> FR7;   A2 -> r8 -> FR8;   A2 -> r12 -> FR12;
+  A2 -> r14 -> FR14; A2 -> r17 -> FR17; A2 -> r18 -> FR18;
+  A3 -> r11 -> FR11; A3 -> r15 -> FR15; A3 -> r16 -> FR16;
+}
