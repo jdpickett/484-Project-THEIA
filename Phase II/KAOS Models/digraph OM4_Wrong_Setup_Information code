@@ -1,0 +1,22 @@
+digraph OM4_Wrong_Setup_Information {
+  graph [rankdir=BT, nodesep=0.3, ranksep=0.55, fontname="Helvetica"];
+  node  [fontname="Helvetica", fontsize=11, style=filled, margin="0.15,0.06"];
+  edge  [arrowhead=normal, fontname="Helvetica", fontsize=9];
+  G [label="Achieve [Settings Configured]\n(G7)", shape=parallelogram, fillcolor="#d5ffff"];
+  O [label="Obstacle: Wrong Setup\nInformation Saved", shape=polygon, sides=4, skew=-0.4, fillcolor="#ff9e9e"];
+  O1 [label="Caretaker enters\nwrong information", shape=polygon, sides=4, skew=-0.4, fillcolor="#ff9e9e"];
+  O2 [label="Caretaker changes settings\nwithout user knowing", shape=polygon, sides=4, skew=-0.4, fillcolor="#ff9e9e"];
+  FR15 [label="FR15: Read every setting back;\nuser keeps or removes each", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  E11 [label="E11: User reviews and\nconfirms settings", shape=parallelogram, fillcolor="#ffff99", penwidth=3];
+  FR15b [label="FR15: Caretaker setup only\nwith user permission; user\ntold of later changes", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  O -> G [label=" obstructs", color="#cc0000", fontcolor="#cc0000", penwidth=1.5];
+  or_O_0 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  or_O_0 -> O;
+  O1 -> or_O_0 [arrowhead=none];
+  or_O_1 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  or_O_1 -> O;
+  O2 -> or_O_1 [arrowhead=none];
+  FR15 -> O1 [label=" resolves", style=dashed];
+  E11 -> O1 [label=" resolves", style=dashed];
+  FR15b -> O2 [label=" resolves", style=dashed];
+}
