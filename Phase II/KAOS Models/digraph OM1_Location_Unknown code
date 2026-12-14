@@ -1,0 +1,28 @@
+digraph OM1_Location_Unknown {
+  graph [rankdir=BT, nodesep=0.3, ranksep=0.55, fontname="Helvetica"];
+  node  [fontname="Helvetica", fontsize=11, style=filled, margin="0.15,0.06"];
+  edge  [arrowhead=normal, fontname="Helvetica", fontsize=9];
+  G [label="Achieve [User Location Known]", shape=parallelogram, fillcolor="#d5ffff"];
+  O [label="Obstacle: User\nLocation Unknown", shape=polygon, sides=4, skew=-0.4, fillcolor="#ff9e9e"];
+  O1 [label="Beacon signal\nlost or too weak", shape=polygon, sides=4, skew=-0.4, fillcolor="#ff9e9e"];
+  O2 [label="Beacon moved or\nmap out of date", shape=polygon, sides=4, skew=-0.4, fillcolor="#ff9e9e"];
+  O3 [label="Building is\nnot mapped", shape=polygon, sides=4, skew=-0.4, fillcolor="#ff9e9e"];
+  FR13 [label="FR13: Stop, retry 3 times,\nask user where they are", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  NFR12 [label="NFR12: Warn when a map\nis out of date", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  E3 [label="E3: Administrator keeps\nmap current", shape=parallelogram, fillcolor="#ffff99", penwidth=3];
+  FR18 [label="FR18: Limited safety mode\nin unmapped buildings", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  O -> G [label=" obstructs", color="#cc0000", fontcolor="#cc0000", penwidth=1.5];
+  or_O_0 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  or_O_0 -> O;
+  O1 -> or_O_0 [arrowhead=none];
+  or_O_1 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  or_O_1 -> O;
+  O2 -> or_O_1 [arrowhead=none];
+  or_O_2 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  or_O_2 -> O;
+  O3 -> or_O_2 [arrowhead=none];
+  FR13 -> O1 [label=" resolves", style=dashed];
+  NFR12 -> O2 [label=" resolves", style=dashed];
+  E3 -> O2 [label=" resolves", style=dashed];
+  FR18 -> O3 [label=" resolves", style=dashed];
+}
