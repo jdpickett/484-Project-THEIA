@@ -1,0 +1,32 @@
+digraph GM4_Arrive_On_Time {
+  graph [rankdir=BT, nodesep=0.35, ranksep=0.45, fontname="Helvetica"];
+  node  [fontname="Helvetica", fontsize=11, style=filled, margin="0.15,0.06"];
+  edge  [arrowhead=normal];
+  G2 [label="G2: Achieve [Arrive On Time]", shape=parallelogram, fillcolor="#d5ffff"];
+  G21 [label="Achieve [Next Destination\nSuggested In Time]", shape=parallelogram, fillcolor="#d5ffff"];
+  G22 [label="Achieve [Suitable\nRoute Chosen]", shape=parallelogram, fillcolor="#d5ffff"];
+  G23 [label="Achieve [Route Avoids\nClosed Areas]", shape=parallelogram, fillcolor="#d5ffff"];
+  FR10 [label="FR10: Suggest next class from the\ncalendar; can be turned off", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  E8 [label="E8: Class schedule is entered\nby user or caretaker", shape=parallelogram, fillcolor="#ffff99", penwidth=3];
+  FR3 [label="FR3: Offer up to three routes\nwith a recommended default", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  E9 [label="E9: User picks a route\nor accepts the default", shape=parallelogram, fillcolor="#ffff99", penwidth=3];
+  FR5 [label="FR5: Warn before turns by voice and\nvibration; reroute if off route", shape=parallelogram, fillcolor="#d5ffff", penwidth=3];
+  E3 [label="E3: Building administrator keeps\nmap and closures current", shape=parallelogram, fillcolor="#ffff99", penwidth=3];
+  r_G2_0 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  r_G2_0 -> G2;
+  G21 -> r_G2_0 [arrowhead=none];
+  G22 -> r_G2_0 [arrowhead=none];
+  G23 -> r_G2_0 [arrowhead=none];
+  r_G21_1 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  r_G21_1 -> G21;
+  FR10 -> r_G21_1 [arrowhead=none];
+  E8 -> r_G21_1 [arrowhead=none];
+  r_G22_2 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  r_G22_2 -> G22;
+  FR3 -> r_G22_2 [arrowhead=none];
+  E9 -> r_G22_2 [arrowhead=none];
+  r_G23_3 [label="", shape=circle, width=0.2, fixedsize=true, fillcolor="#ffff00"];
+  r_G23_3 -> G23;
+  FR5 -> r_G23_3 [arrowhead=none];
+  E3 -> r_G23_3 [arrowhead=none];
+}
